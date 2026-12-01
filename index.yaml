@@ -777,6 +777,39 @@ entries:
   n8n:
   - apiVersion: v2
     appVersion: 2.49.8
+    created: "2026-12-01T10:51:24.266676447Z"
+    dependencies:
+    - condition: valkey.enabled
+      name: valkey
+      repository: https://valkey.io/valkey-helm/
+      version: 0.12.1
+    description: Helm Chart for deploying n8n on Kubernetes, a fair-code workflow
+      automation platform with native AI capabilities for technical teams. Easily
+      automate tasks across different services.
+    digest: c55b118f48a0260a1a09c7d286b7e4a39f544b5e7f344d262901763515dbeae5
+    home: https://github.com/klicktipp/helm-charts
+    icon: https://avatars.githubusercontent.com/u/45487711?s=200&v=4
+    keywords:
+    - Workflow Automation
+    - Workflow
+    - iPaaS
+    - integration-framework
+    - low-code-platform
+    - low-code
+    maintainers:
+    - name: vquie
+      url: https://github.com/vquie
+    name: n8n
+    sources:
+    - https://github.com/klicktipp/helm-charts
+    - https://github.com/n8n-io/n8n
+    - https://n8n.io/
+    type: application
+    urls:
+    - https://github.com/klicktipp/helm-charts/releases/download/n8n-1.17.0/n8n-1.17.0.tgz
+    version: 1.17.0
+  - apiVersion: v2
+    appVersion: 2.49.8
     created: "2026-11-27T08:33:38.406474027Z"
     dependencies:
     - condition: valkey.enabled
@@ -5530,4 +5563,4 @@ entries:
     urls:
     - https://github.com/klicktipp/helm-charts/releases/download/zalando-postgres-cluster-1.0.1/zalando-postgres-cluster-1.0.1.tgz
     version: 1.0.1
-generated: "2026-11-27T08:33:38.406853238Z"
+generated: "2026-12-01T10:51:24.267260368Z"
