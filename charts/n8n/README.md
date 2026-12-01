@@ -1,6 +1,6 @@
 # n8n
 
-![Version: 1.16.0](https://img.shields.io/badge/Version-1.16.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.49.8](https://img.shields.io/badge/AppVersion-2.49.8-informational?style=flat-square)
+![Version: 1.17.0](https://img.shields.io/badge/Version-1.17.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.49.8](https://img.shields.io/badge/AppVersion-2.49.8-informational?style=flat-square)
 
 Helm Chart for deploying n8n on Kubernetes, a fair-code workflow automation platform with native AI capabilities for technical teams. Easily automate tasks across different services.
 
@@ -76,6 +76,20 @@ Helm Chart for deploying n8n on Kubernetes, a fair-code workflow automation plat
 | ingress.hosts[0].paths[0].path | string | `"/"` |  |
 | ingress.hosts[0].paths[0].pathType | string | `"Prefix"` | Ingress path type. |
 | ingress.tls | list | `[]` | Ingress TLS entries. |
+| httpRoute.enabled | bool | `false` | Render Gateway API HTTPRoutes `<fullname>-ui`, `<fullname>-webhooks` and `<fullname>-push`. Paths always start at `/`. |
+| httpRoute.annotations | object | `{}` | HTTPRoute annotations. |
+| httpRoute.labels | object | `{}` | Additional HTTPRoute labels. |
+| httpRoute.parentRefs | list | `[]` | Gateways the routes attach to (`spec.parentRefs`). |
+| httpRoute.hostnames | list | `[]` | Required when enabled, because a route without hostnames matches every host on the Gateway. |
+| httpRoute.ui.timeouts | object | `{}` | Rule timeouts of the editor and API route (`rules[].timeouts`). |
+| httpRoute.ui.backendTrafficPolicy.enabled | bool | `false` | Render an Envoy Gateway BackendTrafficPolicy for this route. |
+| httpRoute.ui.backendTrafficPolicy.spec | object | `{}` | Policy spec. The chart sets `targetRefs`. |
+| httpRoute.webhooks.timeouts | object | `{}` | Rule timeouts of the webhook, form and MCP route (`rules[].timeouts`). |
+| httpRoute.webhooks.backendTrafficPolicy.enabled | bool | `false` | Render an Envoy Gateway BackendTrafficPolicy for this route. |
+| httpRoute.webhooks.backendTrafficPolicy.spec | object | `{}` | Policy spec. The chart sets `targetRefs`. |
+| httpRoute.push.timeouts | object | `{"request":"0s"}` | Rule timeouts of the `/rest/push` websocket route. `0s` keeps a request timeout from closing the websocket. |
+| httpRoute.push.backendTrafficPolicy.enabled | bool | `false` | Render an Envoy Gateway BackendTrafficPolicy for this route. |
+| httpRoute.push.backendTrafficPolicy.spec | object | `{}` | Policy spec. The chart sets `targetRefs`. Do not set `requestBuffer`: it turns off websocket upgrades. |
 | main.image | object | `{}` | Optional image override for main workload. Supports `repository`, `tag`, and `pullPolicy`. Falls back to `global.image` and then `image`. |
 | main.config | object | `{}` | n8n config values converted to env vars in a ConfigMap. See: https://docs.n8n.io/hosting/configuration/environment-variables/ |
 | main.secret | object | `{}` | n8n secret values converted to env vars in a Secret. |

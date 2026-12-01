@@ -1,0 +1,21 @@
+{{- if .Values.httpRoute.enabled }}
+{{- $fullName := include "n8n.fullname" . }}
+{{- range $name := list "ui" "webhooks" "push" }}
+{{- $btp := (get $.Values.httpRoute $name | default dict).backendTrafficPolicy | default dict }}
+{{- if $btp.enabled }}
+{{- /* targetRefs is merged last, so the policy always attaches to its own route. */}}
+{{- $target := dict "group" "gateway.networking.k8s.io" "kind" "HTTPRoute" "name" (printf "%s-%s" $fullName $name) }}
+{{- $spec := mergeOverwrite (deepCopy ($btp.spec | default dict)) (dict "targetRefs" (list $target)) }}
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: {{ $fullName }}-{{ $name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "n8n.labels" $ | nindent 4 }}
+spec:
+  {{- toYaml $spec | nindent 2 }}
+{{- end }}
+{{- end }}
+{{- end }}

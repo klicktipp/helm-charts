@@ -53,6 +53,35 @@ app.kubernetes.io/name: {{ include "n8n.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
+{{/*
+Path split between the main and the webhook Service, shared by the Ingress and the HTTPRoutes so the two cannot drift apart.
+splitTriggers lists the trigger paths even without a webhook deployment, so the HTTPRoutes can give them their own route.
+*/}}
+{{- define "n8n.routePaths" -}}
+{{- $v := .context.Values -}}
+{{- $base := trimSuffix "/" .base -}}
+{{- $hook := "main" -}}
+{{- if $v.webhook.enabled -}}
+{{- $hook = "webhook" -}}
+{{- end -}}
+{{- $paths := list (dict "path" .base "pathType" .pathType "route" "ui" "service" "main") -}}
+{{- if or $v.webhook.enabled .splitTriggers -}}
+{{- $paths = append $paths (dict "path" (printf "%s/webhook/" $base) "pathType" .pathType "route" "webhooks" "service" $hook) -}}
+{{- /* Manual test executions run in the main process. */ -}}
+{{- $paths = append $paths (dict "path" (printf "%s/webhook-test/" $base) "pathType" .pathType "route" "ui" "service" "main" "testWebhook" true) -}}
+{{- $paths = append $paths (dict "path" (printf "%s/webhook-waiting/" $base) "pathType" .pathType "route" "webhooks" "service" $hook) -}}
+{{- $paths = append $paths (dict "path" (printf "%s/form/" $base) "pathType" .pathType "route" "webhooks" "service" $hook) -}}
+{{- end -}}
+{{- if $v.webhook.mcp.enabled -}}
+{{- $paths = append $paths (dict "path" (printf "%s/mcp/" $base) "pathType" "Prefix" "route" "webhooks" "service" $hook) -}}
+{{- $paths = append $paths (dict "path" (printf "%s/mcp-test/" $base) "pathType" "Prefix" "route" "ui" "service" "main") -}}
+{{- range $v.webhook.mcp.ingress.paths -}}
+{{- $paths = append $paths (dict "path" . "pathType" ($v.webhook.mcp.ingress.pathType | default "Prefix") "route" "ui" "service" "main") -}}
+{{- end -}}
+{{- end -}}
+{{- toYaml $paths -}}
+{{- end }}
+
 
 {{/* Create the name of the service account to use */}}
 {{- define "n8n.serviceAccountName" -}}
