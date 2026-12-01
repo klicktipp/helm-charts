@@ -1,0 +1,117 @@
+suite: Envoy Gateway BackendTrafficPolicies
+templates:
+  - templates/backendtrafficpolicy.yaml
+release:
+  name: audit
+  namespace: apps
+tests:
+  - it: renders no policies by default
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders no policies when only the routes are enabled
+    set:
+      httpRoute.enabled: true
+      httpRoute.hostnames:
+        - n8n.example.com
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders no policy without routes to attach to
+    set:
+      httpRoute.ui.backendTrafficPolicy.enabled: true
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: renders only the enabled policy, attached to its own route
+    set:
+      httpRoute.enabled: true
+      httpRoute.hostnames:
+        - n8n.example.com
+      httpRoute.webhooks.backendTrafficPolicy.enabled: true
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: BackendTrafficPolicy
+      - isAPIVersion:
+          of: gateway.envoyproxy.io/v1alpha1
+      - equal:
+          path: metadata.name
+          value: audit-n8n-webhooks
+      - equal:
+          path: metadata.namespace
+          value: apps
+      - equal:
+          path: spec
+          value:
+            targetRefs:
+              - group: gateway.networking.k8s.io
+                kind: HTTPRoute
+                name: audit-n8n-webhooks
+
+  - it: passes the spec through and keeps the generated targetRefs
+    set:
+      httpRoute.enabled: true
+      httpRoute.hostnames:
+        - n8n.example.com
+      httpRoute.ui.backendTrafficPolicy.enabled: true
+      httpRoute.push.backendTrafficPolicy:
+        enabled: true
+        spec:
+          targetRefs:
+            - group: gateway.networking.k8s.io
+              kind: HTTPRoute
+              name: something-else
+          rateLimit:
+            type: Local
+            local:
+              rules:
+                - clientSelectors:
+                    - sourceCIDR:
+                        type: Distinct
+                        value: 0.0.0.0/0
+                  limit:
+                    requests: 600
+                    unit: Minute
+          timeout:
+            http:
+              streamIdleTimeout: 300s
+              maxStreamDuration: 0s
+    asserts:
+      - hasDocuments:
+          count: 2
+      - equal:
+          path: metadata.name
+          value: audit-n8n-ui
+        documentIndex: 0
+      - equal:
+          path: metadata.name
+          value: audit-n8n-push
+        documentIndex: 1
+      - equal:
+          path: spec
+          value:
+            targetRefs:
+              - group: gateway.networking.k8s.io
+                kind: HTTPRoute
+                name: audit-n8n-push
+            rateLimit:
+              type: Local
+              local:
+                rules:
+                  - clientSelectors:
+                      - sourceCIDR:
+                          type: Distinct
+                          value: 0.0.0.0/0
+                    limit:
+                      requests: 600
+                      unit: Minute
+            timeout:
+              http:
+                streamIdleTimeout: 300s
+                maxStreamDuration: 0s
+        documentIndex: 1

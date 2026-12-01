@@ -1,0 +1,262 @@
+suite: Gateway API HTTPRoutes
+templates:
+  - templates/httproute.yaml
+release:
+  name: audit
+  namespace: apps
+tests:
+  - it: renders no routes by default
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: fails when enabled without hostnames
+    set:
+      httpRoute.enabled: true
+    asserts:
+      - failedTemplate:
+          errorMessage: httpRoute.hostnames is empty. A route without hostnames matches every host on the Gateway.
+
+  - it: renders three routes to main without a webhook deployment
+    set:
+      httpRoute.enabled: true
+      httpRoute.hostnames:
+        - n8n.example.com
+    asserts:
+      - hasDocuments:
+          count: 3
+      - isKind:
+          of: HTTPRoute
+      - isAPIVersion:
+          of: gateway.networking.k8s.io/v1
+      - equal:
+          path: metadata.name
+          value: audit-n8n-ui
+        documentIndex: 0
+      - equal:
+          path: metadata.namespace
+          value: apps
+        documentIndex: 0
+      - equal:
+          path: spec.hostnames
+          value:
+            - n8n.example.com
+      - equal:
+          path: spec.rules[0].matches
+          value:
+            - path: { type: PathPrefix, value: / }
+            - path: { type: PathPrefix, value: /webhook-test }
+        documentIndex: 0
+      - notExists:
+          path: spec.rules[0].timeouts
+        documentIndex: 0
+      - equal:
+          path: metadata.name
+          value: audit-n8n-webhooks
+        documentIndex: 1
+      - equal:
+          path: spec.rules[0].matches
+          value:
+            - path: { type: PathPrefix, value: /webhook }
+            - path: { type: PathPrefix, value: /webhook-waiting }
+            - path: { type: PathPrefix, value: /form }
+        documentIndex: 1
+      - equal:
+          path: spec.rules[0].backendRefs
+          value:
+            - group: ""
+              kind: Service
+              name: audit-n8n
+              port: 80
+              weight: 1
+        documentIndex: 1
+      - equal:
+          path: metadata.name
+          value: audit-n8n-push
+        documentIndex: 2
+      - equal:
+          path: spec.rules[0].matches
+          value:
+            - path: { type: PathPrefix, value: /rest/push }
+        documentIndex: 2
+      - equal:
+          path: spec.rules[0].timeouts
+          value:
+            request: 0s
+        documentIndex: 2
+      - equal:
+          path: spec.rules[0].backendRefs[0].name
+          value: audit-n8n
+        documentIndex: 2
+
+  - it: sends triggers and production MCP to the webhook service and MCP tests to main
+    set:
+      httpRoute.enabled: true
+      httpRoute.hostnames:
+        - n8n.example.com
+      webhook.enabled: true
+      webhook.mcp.enabled: true
+      main.config.queue.bull.redis.host: redis.example
+      main.service.port: 8080
+      webhook.service.port: 8081
+    asserts:
+      - equal:
+          path: spec.rules[0].matches
+          value:
+            - path: { type: PathPrefix, value: / }
+            - path: { type: PathPrefix, value: /webhook-test }
+            - path: { type: PathPrefix, value: /mcp-test }
+            - path: { type: PathPrefix, value: /mcp-server }
+        documentIndex: 0
+      - equal:
+          path: spec.rules[0].backendRefs
+          value:
+            - group: ""
+              kind: Service
+              name: audit-n8n
+              port: 8080
+              weight: 1
+        documentIndex: 0
+      - equal:
+          path: spec.rules[0].matches
+          value:
+            - path: { type: PathPrefix, value: /webhook }
+            - path: { type: PathPrefix, value: /webhook-waiting }
+            - path: { type: PathPrefix, value: /form }
+            - path: { type: PathPrefix, value: /mcp }
+        documentIndex: 1
+      - equal:
+          path: spec.rules[0].backendRefs
+          value:
+            - group: ""
+              kind: Service
+              name: audit-n8n-webhook
+              port: 8081
+              weight: 1
+        documentIndex: 1
+      - equal:
+          path: spec.rules[0].backendRefs[0].name
+          value: audit-n8n
+        documentIndex: 2
+
+  - it: sends triggers to the webhook service without MCP routes
+    set:
+      httpRoute.enabled: true
+      httpRoute.hostnames:
+        - n8n.example.com
+      webhook.enabled: true
+      main.config.queue.bull.redis.host: redis.example
+    asserts:
+      - equal:
+          path: spec.rules[0].matches
+          value:
+            - path: { type: PathPrefix, value: / }
+            - path: { type: PathPrefix, value: /webhook-test }
+        documentIndex: 0
+      - equal:
+          path: spec.rules[0].matches
+          value:
+            - path: { type: PathPrefix, value: /webhook }
+            - path: { type: PathPrefix, value: /webhook-waiting }
+            - path: { type: PathPrefix, value: /form }
+        documentIndex: 1
+      - equal:
+          path: spec.rules[0].backendRefs[0].name
+          value: audit-n8n-webhook
+        documentIndex: 1
+
+  - it: sends production MCP to main without a webhook deployment
+    set:
+      httpRoute.enabled: true
+      httpRoute.hostnames:
+        - n8n.example.com
+      webhook.mcp.enabled: true
+    asserts:
+      - contains:
+          path: spec.rules[0].matches
+          content:
+            path: { type: PathPrefix, value: /mcp }
+        documentIndex: 1
+      - equal:
+          path: spec.rules[0].backendRefs[0].name
+          value: audit-n8n
+        documentIndex: 1
+
+  - it: matches custom MCP paths by prefix whatever their ingress path type
+    set:
+      httpRoute.enabled: true
+      httpRoute.hostnames:
+        - n8n.example.com
+      webhook.mcp.enabled: true
+      webhook.mcp.ingress.paths:
+        - /custom-mcp/
+      webhook.mcp.ingress.pathType: ImplementationSpecific
+    asserts:
+      - contains:
+          path: spec.rules[0].matches
+          content:
+            path: { type: PathPrefix, value: /custom-mcp }
+        documentIndex: 0
+
+  - it: passes through parentRefs, timeouts, labels and annotations
+    set:
+      httpRoute.enabled: true
+      httpRoute.hostnames:
+        - n8n.example.com
+        - n8n.example.org
+      httpRoute.labels:
+        team: automation
+      httpRoute.annotations:
+        example.com/note: value
+      httpRoute.parentRefs:
+        - group: gateway.networking.k8s.io
+          kind: Gateway
+          name: my-gateway
+          namespace: gateway-system
+          sectionName: https
+      httpRoute.ui.timeouts:
+        request: 600s
+        backendRequest: 590s
+      httpRoute.webhooks.timeouts:
+        request: 300s
+      fullnameOverride: flow
+    asserts:
+      - equal:
+          path: spec.parentRefs
+          value:
+            - group: gateway.networking.k8s.io
+              kind: Gateway
+              name: my-gateway
+              namespace: gateway-system
+              sectionName: https
+      - equal:
+          path: spec.hostnames
+          value:
+            - n8n.example.com
+            - n8n.example.org
+      - equal:
+          path: metadata.labels.team
+          value: automation
+      - equal:
+          path: metadata.annotations
+          value:
+            example.com/note: value
+      - equal:
+          path: metadata.name
+          value: flow-ui
+        documentIndex: 0
+      - equal:
+          path: spec.rules[0].timeouts
+          value:
+            request: 600s
+            backendRequest: 590s
+        documentIndex: 0
+      - equal:
+          path: spec.rules[0].timeouts
+          value:
+            request: 300s
+        documentIndex: 1
+      - equal:
+          path: spec.rules[0].backendRefs[0].name
+          value: flow
+        documentIndex: 1

@@ -148,6 +148,50 @@ ingress:
   #     - workflow.example.com
   #   secretName: workflow-example-com-tls
 
+httpRoute:
+  # -- Render Gateway API HTTPRoutes `<fullname>-ui`, `<fullname>-webhooks` and `<fullname>-push`. Paths always start at `/`.
+  enabled: false
+  # -- HTTPRoute annotations.
+  annotations: {}
+  # -- Additional HTTPRoute labels.
+  labels: {}
+  # -- Gateways the routes attach to (`spec.parentRefs`).
+  parentRefs: []
+  # - group: gateway.networking.k8s.io
+  #   kind: Gateway
+  #   name: my-gateway
+  # -- Required when enabled, because a route without hostnames matches every host on the Gateway.
+  hostnames: []
+  # - n8n.example.com
+
+  ui:
+    # -- Rule timeouts of the editor and API route (`rules[].timeouts`).
+    timeouts: {}
+    backendTrafficPolicy:
+      # -- Render an Envoy Gateway BackendTrafficPolicy for this route.
+      enabled: false
+      # -- Policy spec. The chart sets `targetRefs`.
+      spec: {}
+
+  webhooks:
+    # -- Rule timeouts of the webhook, form and MCP route (`rules[].timeouts`).
+    timeouts: {}
+    backendTrafficPolicy:
+      # -- Render an Envoy Gateway BackendTrafficPolicy for this route.
+      enabled: false
+      # -- Policy spec. The chart sets `targetRefs`.
+      spec: {}
+
+  push:
+    # -- Rule timeouts of the `/rest/push` websocket route. `0s` keeps a request timeout from closing the websocket.
+    timeouts:
+      request: 0s
+    backendTrafficPolicy:
+      # -- Render an Envoy Gateway BackendTrafficPolicy for this route.
+      enabled: false
+      # -- Policy spec. The chart sets `targetRefs`. Do not set `requestBuffer`: it turns off websocket upgrades.
+      spec: {}
+
 main:
   # -- Optional image override for main workload.
   # Supports `repository`, `tag`, and `pullPolicy`.
