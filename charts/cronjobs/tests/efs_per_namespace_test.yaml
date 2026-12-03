@@ -1,0 +1,20 @@
+suite: cronjobs-efs-per-namespace-tests
+release:
+  name: cronjobs
+  namespace: e2e-1234567890abcdef
+templates:
+  - templates/cronjob.yaml
+
+tests:
+  - it: should mount a per_namespace access point at the release namespace's subfolder only
+    values:
+      - ../ci/efs-per-namespace.yaml
+    asserts:
+      - notExists:
+          path: spec.jobTemplate.spec.template.spec.containers[0].volumeMounts[0].subPath
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.containers[0].volumeMounts[1].mountPath
+          value: /mnt/user-data
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.containers[0].volumeMounts[1].subPath
+          value: e2e-1234567890abcdef
