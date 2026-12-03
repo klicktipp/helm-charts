@@ -160,6 +160,7 @@ jobs: {}
 #        #       mount_dest: /var/bar
 #        #       id: fsap-1232345678
 #        #       #name: foo # [OPTIONAL]
+#        #       #per_namespace: true # [OPTIONAL] mount only the subfolder <release namespace>/ (subPath); create it first, or the kubelet creates it as root
 #    extraFiles: {}
 #     # myscript.sh:
 #       # mountPath: "/usr/local/bin/myscript.sh"

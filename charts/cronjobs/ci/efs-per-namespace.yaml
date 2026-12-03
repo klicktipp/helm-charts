@@ -1,0 +1,20 @@
+image:
+  repository: busybox
+
+jobs:
+  test:
+    schedule: "* * * * *"
+    storage:
+      efs:
+        storageClass: kt-efs-sc
+        mounts:
+          - fs_name: test-efs
+            fs_id: fs-1234567890abcdef0
+            access_points:
+              - path: /shared
+                mount_dest: /mnt/shared
+                id: fsap-00000000000000001
+              - path: /user/data
+                mount_dest: /mnt/user-data
+                id: fsap-00000000000000002
+                per_namespace: true

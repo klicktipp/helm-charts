@@ -147,6 +147,9 @@ spec:
                 {{- $PVC_NAME_SLUG := include $slugify (list $.Release.Name $JOB_NAME_SLUG (coalesce $efs_ap.name $efs_ap.path) $EFS_AP_ID_TRIMMED) }}
                 - name: {{ $PVC_NAME_SLUG }}
                   mountPath: {{ required "ERROR: the EFS mount point requires a mount_dest." $efs_ap.mount_dest }}
+                  {{- if $efs_ap.per_namespace }}
+                  subPath: {{ $.Release.Namespace }}
+                  {{- end }}
                 {{- end }} {{/* # end range $efs_ap */}}
                 {{- end }} {{/* # end range $efs_mount */}}
                 {{- end }} {{/* # end if storage.efs */}}
