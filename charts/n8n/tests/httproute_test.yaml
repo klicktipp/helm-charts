@@ -60,6 +60,7 @@ tests:
             - path: { type: PathPrefix, value: /webhook }
             - path: { type: PathPrefix, value: /webhook-waiting }
             - path: { type: PathPrefix, value: /form }
+            - path: { type: PathPrefix, value: /form-waiting }
         documentIndex: 1
       - equal:
           path: spec.rules[0].backendRefs
@@ -123,6 +124,7 @@ tests:
             - path: { type: PathPrefix, value: /webhook }
             - path: { type: PathPrefix, value: /webhook-waiting }
             - path: { type: PathPrefix, value: /form }
+            - path: { type: PathPrefix, value: /form-waiting }
             - path: { type: PathPrefix, value: /mcp }
         documentIndex: 1
       - equal:
@@ -159,6 +161,7 @@ tests:
             - path: { type: PathPrefix, value: /webhook }
             - path: { type: PathPrefix, value: /webhook-waiting }
             - path: { type: PathPrefix, value: /form }
+            - path: { type: PathPrefix, value: /form-waiting }
         documentIndex: 1
       - equal:
           path: spec.rules[0].backendRefs[0].name
@@ -260,3 +263,109 @@ tests:
           path: spec.rules[0].backendRefs[0].name
           value: flow
         documentIndex: 1
+
+  - it: leaves out a disabled route
+    set:
+      httpRoute.enabled: true
+      httpRoute.hostnames:
+        - n8n.example.com
+      httpRoute.push.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 2
+      - equal:
+          path: metadata.name
+          value: audit-n8n-ui
+        documentIndex: 0
+      - equal:
+          path: metadata.name
+          value: audit-n8n-webhooks
+        documentIndex: 1
+
+  - it: redirects a route instead of sending it to a backend
+    set:
+      httpRoute.enabled: true
+      httpRoute.hostnames:
+        - n8n.example.com
+      httpRoute.ui.redirect:
+        hostname: n8n-internal.example.com
+        statusCode: 302
+    asserts:
+      - equal:
+          path: spec.rules[0].filters
+          value:
+            - type: RequestRedirect
+              requestRedirect:
+                hostname: n8n-internal.example.com
+                statusCode: 302
+        documentIndex: 0
+      - notExists:
+          path: spec.rules[0].backendRefs
+        documentIndex: 0
+      - exists:
+          path: spec.rules[0].backendRefs
+        documentIndex: 1
+
+  - it: renders no MCP server route by default
+    set:
+      httpRoute.enabled: true
+      httpRoute.hostnames:
+        - n8n.example.com
+      webhook.mcp.enabled: true
+    asserts:
+      - hasDocuments:
+          count: 3
+
+  - it: moves the instance MCP server and its OAuth endpoints to their own route
+    set:
+      httpRoute.enabled: true
+      httpRoute.hostnames:
+        - n8n.example.com
+      httpRoute.mcpServer.enabled: true
+      httpRoute.mcpServer.timeouts.request: 60s
+      webhook.enabled: true
+      webhook.mcp.enabled: true
+      main.config.queue.bull.redis.host: redis.example
+      main.service.port: 8080
+    asserts:
+      - hasDocuments:
+          count: 4
+      - equal:
+          path: spec.rules[0].matches
+          value:
+            - path: { type: PathPrefix, value: / }
+            - path: { type: PathPrefix, value: /webhook-test }
+            - path: { type: PathPrefix, value: /mcp-test }
+        documentIndex: 0
+      - equal:
+          path: metadata.name
+          value: audit-n8n-mcp-server
+        documentIndex: 3
+      - equal:
+          path: spec.rules[0].matches
+          value:
+            - path: { type: PathPrefix, value: /mcp-server }
+            - path: { type: Exact, value: /mcp-oauth/register }
+            - path: { type: Exact, value: /mcp-oauth/token }
+            - path: { type: Exact, value: /mcp-oauth/revoke }
+            - path: { type: Exact, value: /oauth/register }
+            - path: { type: Exact, value: /oauth/token }
+            - path: { type: Exact, value: /oauth/revoke }
+            - path: { type: Exact, value: /rest/.well-known/jwks.json }
+            - path: { type: PathPrefix, value: /.well-known/oauth-authorization-server }
+            - path: { type: PathPrefix, value: /.well-known/oauth-protected-resource }
+        documentIndex: 3
+      - equal:
+          path: spec.rules[0].timeouts
+          value:
+            request: 60s
+        documentIndex: 3
+      - equal:
+          path: spec.rules[0].backendRefs
+          value:
+            - group: ""
+              kind: Service
+              name: audit-n8n
+              port: 8080
+              weight: 1
+        documentIndex: 3
