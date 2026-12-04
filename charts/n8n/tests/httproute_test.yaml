@@ -352,8 +352,12 @@ tests:
             - path: { type: Exact, value: /oauth/token }
             - path: { type: Exact, value: /oauth/revoke }
             - path: { type: Exact, value: /rest/.well-known/jwks.json }
-            - path: { type: PathPrefix, value: /.well-known/oauth-authorization-server }
-            - path: { type: PathPrefix, value: /.well-known/oauth-protected-resource }
+            - path:
+                type: PathPrefix
+                value: /.well-known/oauth-authorization-server
+            - path:
+                type: PathPrefix
+                value: /.well-known/oauth-protected-resource
         documentIndex: 3
       - equal:
           path: spec.rules[0].timeouts
