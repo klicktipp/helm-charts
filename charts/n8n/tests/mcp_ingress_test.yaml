@@ -70,13 +70,23 @@ tests:
     asserts:
       - lengthEqual:
           path: spec.rules[0].http.paths
-          count: 5
+          count: 6
       - equal:
           path: spec.rules[0].http.paths[1].path
           value: /webhook/
       - equal:
           path: spec.rules[0].http.paths[2].backend.service.name
           value: audit-n8n
+      - equal:
+          path: spec.rules[0].http.paths[5]
+          value:
+            path: /form-waiting/
+            pathType: Prefix
+            backend:
+              service:
+                name: audit-n8n-webhook
+                port:
+                  number: 80
 
   - it: prefixes trigger routes and preserves custom absolute instance routes
     set:
@@ -94,25 +104,25 @@ tests:
       main.config.queue.bull.redis.host: redis.example
     asserts:
       - equal:
-          path: spec.rules[0].http.paths[5].path
+          path: spec.rules[0].http.paths[6].path
           value: /n8n/mcp/
       - equal:
-          path: spec.rules[0].http.paths[5].backend.service.name
+          path: spec.rules[0].http.paths[6].backend.service.name
           value: audit-n8n-webhook
       - equal:
-          path: spec.rules[0].http.paths[6].path
+          path: spec.rules[0].http.paths[7].path
           value: /n8n/mcp-test/
       - equal:
-          path: spec.rules[0].http.paths[6].backend.service.name
+          path: spec.rules[0].http.paths[7].backend.service.name
           value: audit-n8n
       - equal:
-          path: spec.rules[0].http.paths[7].path
+          path: spec.rules[0].http.paths[8].path
           value: /n8n/mcp-server/
       - equal:
-          path: spec.rules[0].http.paths[7].pathType
+          path: spec.rules[0].http.paths[8].pathType
           value: ImplementationSpecific
       - equal:
-          path: spec.rules[0].http.paths[5].pathType
+          path: spec.rules[0].http.paths[6].pathType
           value: Prefix
 
   - it: renders no ingress when ingress is disabled

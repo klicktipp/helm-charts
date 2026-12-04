@@ -1,6 +1,6 @@
 # n8n
 
-![Version: 1.17.0](https://img.shields.io/badge/Version-1.17.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.49.8](https://img.shields.io/badge/AppVersion-2.49.8-informational?style=flat-square)
+![Version: 1.18.0](https://img.shields.io/badge/Version-1.18.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.49.8](https://img.shields.io/badge/AppVersion-2.49.8-informational?style=flat-square)
 
 Helm Chart for deploying n8n on Kubernetes, a fair-code workflow automation platform with native AI capabilities for technical teams. Easily automate tasks across different services.
 
@@ -76,20 +76,31 @@ Helm Chart for deploying n8n on Kubernetes, a fair-code workflow automation plat
 | ingress.hosts[0].paths[0].path | string | `"/"` |  |
 | ingress.hosts[0].paths[0].pathType | string | `"Prefix"` | Ingress path type. |
 | ingress.tls | list | `[]` | Ingress TLS entries. |
-| httpRoute.enabled | bool | `false` | Render Gateway API HTTPRoutes `<fullname>-ui`, `<fullname>-webhooks` and `<fullname>-push`. Paths always start at `/`. |
+| httpRoute.enabled | bool | `false` | Render Gateway API HTTPRoutes `<fullname>-ui`, `<fullname>-webhooks`, `<fullname>-push` and, when enabled, `<fullname>-mcp-server`. Paths always start at `/`. |
 | httpRoute.annotations | object | `{}` | HTTPRoute annotations. |
 | httpRoute.labels | object | `{}` | Additional HTTPRoute labels. |
 | httpRoute.parentRefs | list | `[]` | Gateways the routes attach to (`spec.parentRefs`). |
 | httpRoute.hostnames | list | `[]` | Required when enabled, because a route without hostnames matches every host on the Gateway. |
+| httpRoute.ui.enabled | bool | `true` | Render the editor and API route. |
+| httpRoute.ui.redirect | object | `{}` | Gateway API `requestRedirect` for the editor and API route, instead of a backend. Example: send the editor to an internal hostname with `{hostname: n8n-internal.example.com, statusCode: 302}`. |
 | httpRoute.ui.timeouts | object | `{}` | Rule timeouts of the editor and API route (`rules[].timeouts`). |
 | httpRoute.ui.backendTrafficPolicy.enabled | bool | `false` | Render an Envoy Gateway BackendTrafficPolicy for this route. |
 | httpRoute.ui.backendTrafficPolicy.spec | object | `{}` | Policy spec. The chart sets `targetRefs`. |
+| httpRoute.webhooks.enabled | bool | `true` | Render the webhook, form and MCP trigger route. |
+| httpRoute.webhooks.redirect | object | `{}` | Gateway API `requestRedirect` for the webhook, form and MCP trigger route, instead of a backend. |
 | httpRoute.webhooks.timeouts | object | `{}` | Rule timeouts of the webhook, form and MCP route (`rules[].timeouts`). |
 | httpRoute.webhooks.backendTrafficPolicy.enabled | bool | `false` | Render an Envoy Gateway BackendTrafficPolicy for this route. |
 | httpRoute.webhooks.backendTrafficPolicy.spec | object | `{}` | Policy spec. The chart sets `targetRefs`. |
+| httpRoute.push.enabled | bool | `true` | Render the `/rest/push` websocket route. |
+| httpRoute.push.redirect | object | `{}` | Gateway API `requestRedirect` for the `/rest/push` route, instead of a backend. |
 | httpRoute.push.timeouts | object | `{"request":"0s"}` | Rule timeouts of the `/rest/push` websocket route. `0s` keeps a request timeout from closing the websocket. |
 | httpRoute.push.backendTrafficPolicy.enabled | bool | `false` | Render an Envoy Gateway BackendTrafficPolicy for this route. |
 | httpRoute.push.backendTrafficPolicy.spec | object | `{}` | Policy spec. The chart sets `targetRefs`. Do not set `requestBuffer`: it turns off websocket upgrades. |
+| httpRoute.mcpServer.enabled | bool | `false` | Render a route to main for the instance MCP server (`webhook.mcp.ingress.paths`) and the OAuth endpoints its clients call without a browser: `register`, `token` and `revoke` under `/mcp-oauth/` and `/oauth/`, the `/.well-known/oauth-*` metadata and `/rest/.well-known/jwks.json`. Use it when the `ui` route redirects or is off; the browser steps (`authorize`, consent, sign-in) stay on the `ui` route. |
+| httpRoute.mcpServer.redirect | object | `{}` | Gateway API `requestRedirect` for the MCP server route, instead of a backend. |
+| httpRoute.mcpServer.timeouts | object | `{}` | Rule timeouts of the MCP server route (`rules[].timeouts`). |
+| httpRoute.mcpServer.backendTrafficPolicy.enabled | bool | `false` | Render an Envoy Gateway BackendTrafficPolicy for this route. |
+| httpRoute.mcpServer.backendTrafficPolicy.spec | object | `{}` | Policy spec. The chart sets `targetRefs`. |
 | main.image | object | `{}` | Optional image override for main workload. Supports `repository`, `tag`, and `pullPolicy`. Falls back to `global.image` and then `image`. |
 | main.config | object | `{}` | n8n config values converted to env vars in a ConfigMap. See: https://docs.n8n.io/hosting/configuration/environment-variables/ |
 | main.secret | object | `{}` | n8n secret values converted to env vars in a Secret. |

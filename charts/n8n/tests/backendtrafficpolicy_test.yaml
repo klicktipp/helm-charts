@@ -115,3 +115,35 @@ tests:
                 streamIdleTimeout: 300s
                 maxStreamDuration: 0s
         documentIndex: 1
+
+  - it: renders no policy for a disabled route
+    set:
+      httpRoute.enabled: true
+      httpRoute.hostnames:
+        - n8n.example.com
+      httpRoute.push.enabled: false
+      httpRoute.push.backendTrafficPolicy.enabled: true
+      httpRoute.mcpServer.backendTrafficPolicy.enabled: true
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: attaches the MCP server policy to the MCP server route
+    set:
+      httpRoute.enabled: true
+      httpRoute.hostnames:
+        - n8n.example.com
+      httpRoute.mcpServer.enabled: true
+      httpRoute.mcpServer.backendTrafficPolicy.enabled: true
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: metadata.name
+          value: audit-n8n-mcp-server
+      - equal:
+          path: spec.targetRefs
+          value:
+            - group: gateway.networking.k8s.io
+              kind: HTTPRoute
+              name: audit-n8n-mcp-server

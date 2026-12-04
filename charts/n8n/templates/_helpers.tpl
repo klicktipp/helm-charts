@@ -71,6 +71,8 @@ splitTriggers lists the trigger paths even without a webhook deployment, so the 
 {{- $paths = append $paths (dict "path" (printf "%s/webhook-test/" $base) "pathType" .pathType "route" "ui" "service" "main" "testWebhook" true) -}}
 {{- $paths = append $paths (dict "path" (printf "%s/webhook-waiting/" $base) "pathType" .pathType "route" "webhooks" "service" $hook) -}}
 {{- $paths = append $paths (dict "path" (printf "%s/form/" $base) "pathType" .pathType "route" "webhooks" "service" $hook) -}}
+{{- /* Waiting forms run with the live webhooks; main does not serve them when its production webhooks are off. */ -}}
+{{- $paths = append $paths (dict "path" (printf "%s/form-waiting/" $base) "pathType" .pathType "route" "webhooks" "service" $hook) -}}
 {{- end -}}
 {{- if $v.webhook.mcp.enabled -}}
 {{- $paths = append $paths (dict "path" (printf "%s/mcp/" $base) "pathType" "Prefix" "route" "webhooks" "service" $hook) -}}
@@ -82,6 +84,45 @@ splitTriggers lists the trigger paths even without a webhook deployment, so the 
 {{- toYaml $paths -}}
 {{- end }}
 
+
+{{/*
+HTTPRoutes to render, in order. A route renders unless its `enabled` is false; mcpServer is opt-in.
+*/}}
+{{- define "n8n.httpRouteNames" -}}
+{{- $names := list -}}
+{{- range $name := list "ui" "webhooks" "push" "mcpServer" -}}
+{{- $cfg := get $.Values.httpRoute $name | default dict -}}
+{{- $enabled := ne $name "mcpServer" -}}
+{{- if kindIs "bool" $cfg.enabled -}}
+{{- $enabled = $cfg.enabled -}}
+{{- end -}}
+{{- if $enabled -}}
+{{- $names = append $names $name -}}
+{{- end -}}
+{{- end -}}
+{{- toYaml $names -}}
+{{- end }}
+
+{{/*
+Instance MCP server and the OAuth endpoints its clients call without a browser.
+The browser steps (/mcp-oauth/authorize, consent, sign-in) stay on the ui route.
+*/}}
+{{- define "n8n.mcpServerRoutePaths" -}}
+{{- $paths := list -}}
+{{- range .Values.webhook.mcp.ingress.paths -}}
+{{- $paths = append $paths (dict "path" . "service" "main") -}}
+{{- end -}}
+{{- range $base := list "/mcp-oauth" "/oauth" -}}
+{{- range $endpoint := list "register" "token" "revoke" -}}
+{{- $paths = append $paths (dict "path" (printf "%s/%s" $base $endpoint) "type" "Exact" "service" "main") -}}
+{{- end -}}
+{{- end -}}
+{{- /* jwks_uri of the OAuth metadata. */ -}}
+{{- $paths = append $paths (dict "path" "/rest/.well-known/jwks.json" "type" "Exact" "service" "main") -}}
+{{- $paths = append $paths (dict "path" "/.well-known/oauth-authorization-server" "service" "main") -}}
+{{- $paths = append $paths (dict "path" "/.well-known/oauth-protected-resource" "service" "main") -}}
+{{- toYaml $paths -}}
+{{- end }}
 
 {{/* Create the name of the service account to use */}}
 {{- define "n8n.serviceAccountName" -}}
