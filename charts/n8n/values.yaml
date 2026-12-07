@@ -149,7 +149,7 @@ ingress:
   #   secretName: workflow-example-com-tls
 
 httpRoute:
-  # -- Render Gateway API HTTPRoutes `<fullname>-ui`, `<fullname>-webhooks` and `<fullname>-push`. Paths always start at `/`.
+  # -- Render Gateway API HTTPRoutes `<fullname>-ui`, `<fullname>-webhooks`, `<fullname>-push` and, when enabled, `<fullname>-mcp-server`. Paths always start at `/`.
   enabled: false
   # -- HTTPRoute annotations.
   annotations: {}
@@ -165,6 +165,10 @@ httpRoute:
   # - n8n.example.com
 
   ui:
+    # -- Render the editor and API route.
+    enabled: true
+    # -- Gateway API `requestRedirect` for the editor and API route, instead of a backend. Example: send the editor to an internal hostname with `{hostname: n8n-internal.example.com, statusCode: 302}`.
+    redirect: {}
     # -- Rule timeouts of the editor and API route (`rules[].timeouts`).
     timeouts: {}
     backendTrafficPolicy:
@@ -174,6 +178,10 @@ httpRoute:
       spec: {}
 
   webhooks:
+    # -- Render the webhook, form and MCP trigger route.
+    enabled: true
+    # -- Gateway API `requestRedirect` for the webhook, form and MCP trigger route, instead of a backend.
+    redirect: {}
     # -- Rule timeouts of the webhook, form and MCP route (`rules[].timeouts`).
     timeouts: {}
     backendTrafficPolicy:
@@ -183,6 +191,10 @@ httpRoute:
       spec: {}
 
   push:
+    # -- Render the `/rest/push` websocket route.
+    enabled: true
+    # -- Gateway API `requestRedirect` for the `/rest/push` route, instead of a backend.
+    redirect: {}
     # -- Rule timeouts of the `/rest/push` websocket route. `0s` keeps a request timeout from closing the websocket.
     timeouts:
       request: 0s
@@ -190,6 +202,19 @@ httpRoute:
       # -- Render an Envoy Gateway BackendTrafficPolicy for this route.
       enabled: false
       # -- Policy spec. The chart sets `targetRefs`. Do not set `requestBuffer`: it turns off websocket upgrades.
+      spec: {}
+
+  mcpServer:
+    # -- Render a route to main for the instance MCP server (`webhook.mcp.ingress.paths`) and the OAuth endpoints its clients call without a browser: `register`, `token` and `revoke` under `/mcp-oauth/` and `/oauth/`, the `/.well-known/oauth-*` metadata and `/rest/.well-known/jwks.json`. Use it when the `ui` route redirects or is off; the browser steps (`authorize`, consent, sign-in) stay on the `ui` route.
+    enabled: false
+    # -- Gateway API `requestRedirect` for the MCP server route, instead of a backend.
+    redirect: {}
+    # -- Rule timeouts of the MCP server route (`rules[].timeouts`).
+    timeouts: {}
+    backendTrafficPolicy:
+      # -- Render an Envoy Gateway BackendTrafficPolicy for this route.
+      enabled: false
+      # -- Policy spec. The chart sets `targetRefs`.
       spec: {}
 
 main:

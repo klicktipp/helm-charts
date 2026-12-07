@@ -1,4 +1,4 @@
-{{- /* Three routes, so each can get its own timeouts and policy. The path split comes from n8n.routePaths, shared with the Ingress. */ -}}
+{{- /* One route per traffic class, so each can get its own timeouts and policy. The path split comes from n8n.routePaths, shared with the Ingress. */ -}}
 {{- if .Values.httpRoute.enabled }}
 {{- if not .Values.httpRoute.hostnames }}
 {{- fail "httpRoute.hostnames is empty. A route without hostnames matches every host on the Gateway." }}
@@ -6,17 +6,21 @@
 {{- $fullName := include "n8n.fullname" . }}
 {{- $paths := include "n8n.routePaths" (dict "context" . "base" "/" "pathType" "PathPrefix" "splitTriggers" true) | fromYamlArray }}
 {{- $push := list (dict "path" "/rest/push" "service" "main") }}
-{{- $routes := dict "ui" (list) "webhooks" (list) "push" $push }}
+{{- $routes := dict "ui" (list) "webhooks" (list) "push" $push "mcpServer" (include "n8n.mcpServerRoutePaths" . | fromYamlArray) }}
+{{- $names := include "n8n.httpRouteNames" . | fromYamlArray }}
 {{- range $paths }}
+{{- /* Gateway API gives an identical match to the older route, so a path moves to mcpServer instead of being listed twice. */}}
+{{- if not (and (has "mcpServer" $names) (eq .route "ui") (has .path $.Values.webhook.mcp.ingress.paths)) }}
 {{- $_ := set $routes .route (append (get $routes .route) .) }}
 {{- end }}
-{{- range $name := list "ui" "webhooks" "push" }}
+{{- end }}
+{{- range $name := $names }}
 {{- $cfg := get $.Values.httpRoute $name | default dict }}
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: {{ $fullName }}-{{ $name }}
+  name: {{ $fullName }}-{{ $name | kebabcase }}
   namespace: {{ $.Release.Namespace }}
   labels:
     {{- include "n8n.labels" $ | nindent 4 }}
@@ -40,13 +44,19 @@ spec:
     - matches:
         {{- range get $routes $name }}
         - path:
-            type: PathPrefix
+            type: {{ .type | default "PathPrefix" }}
             value: {{ ternary "/" (trimSuffix "/" .path) (eq .path "/") | quote }}
         {{- end }}
       {{- with $cfg.timeouts }}
       timeouts:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      {{- if $cfg.redirect }}
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            {{- toYaml $cfg.redirect | nindent 12 }}
+      {{- else }}
       {{- /* Written out because admission defaults them, and GitOps tools would otherwise show a diff. */}}
       backendRefs:
         - group: ""
@@ -59,5 +69,6 @@ spec:
           port: {{ $.Values.main.service.port | default 80 }}
           {{- end }}
           weight: 1
+      {{- end }}
 {{- end }}
 {{- end }}
