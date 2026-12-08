@@ -1,0 +1,6 @@
+{{- /* mysql_variables keys containing "password"; included from proxysql.cnf so they stay in the Secret. */}}
+{{- range $key, $value := .Values.mysql_variables }}
+{{- if contains "password" $key }}
+{{ $key }}={{ $value | toJson }}
+{{- end }}
+{{- end }}

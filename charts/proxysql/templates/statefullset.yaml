@@ -141,6 +141,12 @@ spec:
             - name: secrets
               mountPath: /etc/proxysql/admin_credentials.cnf
               subPath: admin_credentials.cnf
+            - name: secrets
+              mountPath: /etc/proxysql/mysql_users.cnf
+              subPath: mysql_users.cnf
+            - name: secrets
+              mountPath: /etc/proxysql/mysql_variables.cnf
+              subPath: mysql_variables.cnf
             - name: scripts
               mountPath: /usr/local/bin/wait_queries_to_finish.sh
               subPath: wait_queries_to_finish.sh
