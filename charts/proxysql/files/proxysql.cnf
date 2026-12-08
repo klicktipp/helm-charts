@@ -9,7 +9,9 @@ admin_variables=
   mysql_ifaces={{ printf "0.0.0.0:%d" (.Values.service.adminPort | int) | quote }}
   {{- end }}
   {{- range $key, $value := .Values.admin_variables }}
+  {{- if not (regexMatch "password|credentials" $key) }}
   {{ $key }}={{ $value | toJson }}
+  {{- end }}
   {{- end }}
 }
 
