@@ -31,8 +31,11 @@ mysql_variables=
   interfaces={{ printf "0.0.0.0:%d" (.Values.service.proxyPort | int) | quote }}
   {{- end }}
   {{- range $key, $value := .Values.mysql_variables }}
+  {{- if not (contains "password" $key) }}
   {{ $key }}={{ $value | toJson }}
   {{- end }}
+  {{- end }}
+  @include "/etc/proxysql/mysql_variables.cnf"
 }
 
 mysql_servers =
@@ -50,19 +53,7 @@ mysql_servers =
   {{- end }}
 )
 
-mysql_users:
-(
-  {{- range $_, $user := .Values.mysql_users }}
-  {
-    {{- if hasKey $user "active" -}}
-    {{- $server := merge $user (dict "active" 1) }}
-    {{- end }}
-    {{- range $key, $value := $user }}
-    {{ $key }}={{ $value | toJson }}
-    {{- end }}
-  },
-  {{- end }}
-)
+@include "/etc/proxysql/mysql_users.cnf"
 
 mysql_query_rules:
 (
