@@ -2582,6 +2582,22 @@ entries:
   proxysql:
   - apiVersion: v1
     appVersion: 3.0.8
+    created: "2026-12-08T14:53:11.782457938Z"
+    description: ProxySQL Helm chart for Kubernetes
+    digest: e0ae5b845a2ff27c48a30cdc43fd4a7307b45d7572bf52d3e0c3f4f643e73266
+    home: https://www.proxysql.com/
+    maintainers:
+    - email: services@dysnix.com
+      name: Dysnix
+    name: proxysql
+    sources:
+    - https://github.com/dysnix/charts
+    - https://github.com/sysown/proxysql
+    urls:
+    - https://github.com/klicktipp/helm-charts/releases/download/proxysql-1.4.0/proxysql-1.4.0.tgz
+    version: 1.4.0
+  - apiVersion: v1
+    appVersion: 3.0.8
     created: "2026-05-19T11:52:15.876812402Z"
     description: ProxySQL Helm chart for Kubernetes
     digest: e1d8dd5fe4a6b29f9914978fa15c224d3ee7b09f4c62a00a95da4a092735b05f
@@ -5621,4 +5637,4 @@ entries:
     urls:
     - https://github.com/klicktipp/helm-charts/releases/download/zalando-postgres-cluster-1.0.1/zalando-postgres-cluster-1.0.1.tgz
     version: 1.0.1
-generated: "2026-12-07T08:51:35.634707581Z"
+generated: "2026-12-08T14:53:11.782734405Z"
