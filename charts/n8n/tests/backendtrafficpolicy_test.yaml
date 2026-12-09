@@ -147,3 +147,17 @@ tests:
             - group: gateway.networking.k8s.io
               kind: HTTPRoute
               name: audit-n8n-mcp-server
+
+  - it: attaches the test trigger policy to the test trigger route
+    set:
+      httpRoute.enabled: true
+      httpRoute.hostnames:
+        - n8n.example.com
+      httpRoute.testTriggers.enabled: true
+      httpRoute.testTriggers.backendTrafficPolicy.enabled: true
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: spec.targetRefs[0].name
+          value: audit-n8n-test-triggers

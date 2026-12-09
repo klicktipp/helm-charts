@@ -1,6 +1,6 @@
 # n8n
 
-![Version: 1.18.0](https://img.shields.io/badge/Version-1.18.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.49.8](https://img.shields.io/badge/AppVersion-2.49.8-informational?style=flat-square)
+![Version: 1.19.0](https://img.shields.io/badge/Version-1.19.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.49.8](https://img.shields.io/badge/AppVersion-2.49.8-informational?style=flat-square)
 
 Helm Chart for deploying n8n on Kubernetes, a fair-code workflow automation platform with native AI capabilities for technical teams. Easily automate tasks across different services.
 
@@ -76,7 +76,7 @@ Helm Chart for deploying n8n on Kubernetes, a fair-code workflow automation plat
 | ingress.hosts[0].paths[0].path | string | `"/"` |  |
 | ingress.hosts[0].paths[0].pathType | string | `"Prefix"` | Ingress path type. |
 | ingress.tls | list | `[]` | Ingress TLS entries. |
-| httpRoute.enabled | bool | `false` | Render Gateway API HTTPRoutes `<fullname>-ui`, `<fullname>-webhooks`, `<fullname>-push` and, when enabled, `<fullname>-mcp-server`. Paths always start at `/`. |
+| httpRoute.enabled | bool | `false` | Render Gateway API HTTPRoutes `<fullname>-ui`, `<fullname>-webhooks`, `<fullname>-push` and, when enabled, `<fullname>-mcp-server` and `<fullname>-test-triggers`. Paths always start at `/`. |
 | httpRoute.annotations | object | `{}` | HTTPRoute annotations. |
 | httpRoute.labels | object | `{}` | Additional HTTPRoute labels. |
 | httpRoute.parentRefs | list | `[]` | Gateways the routes attach to (`spec.parentRefs`). |
@@ -101,6 +101,11 @@ Helm Chart for deploying n8n on Kubernetes, a fair-code workflow automation plat
 | httpRoute.mcpServer.timeouts | object | `{}` | Rule timeouts of the MCP server route (`rules[].timeouts`). |
 | httpRoute.mcpServer.backendTrafficPolicy.enabled | bool | `false` | Render an Envoy Gateway BackendTrafficPolicy for this route. |
 | httpRoute.mcpServer.backendTrafficPolicy.spec | object | `{}` | Policy spec. The chart sets `targetRefs`. |
+| httpRoute.testTriggers.enabled | bool | `false` | Render a route to main for manual test runs: `/webhook-test/`, `/form-test/` and `/mcp-test/`. Use it to keep them reachable when the `ui` route redirects or is off. |
+| httpRoute.testTriggers.redirect | object | `{}` | Gateway API `requestRedirect` for the test trigger route, instead of a backend. |
+| httpRoute.testTriggers.timeouts | object | `{}` | Rule timeouts of the test trigger route (`rules[].timeouts`). |
+| httpRoute.testTriggers.backendTrafficPolicy.enabled | bool | `false` | Render an Envoy Gateway BackendTrafficPolicy for this route. |
+| httpRoute.testTriggers.backendTrafficPolicy.spec | object | `{}` | Policy spec. The chart sets `targetRefs`. |
 | main.image | object | `{}` | Optional image override for main workload. Supports `repository`, `tag`, and `pullPolicy`. Falls back to `global.image` and then `image`. |
 | main.config | object | `{}` | n8n config values converted to env vars in a ConfigMap. See: https://docs.n8n.io/hosting/configuration/environment-variables/ |
 | main.secret | object | `{}` | n8n secret values converted to env vars in a Secret. |

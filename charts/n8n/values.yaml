@@ -149,7 +149,7 @@ ingress:
   #   secretName: workflow-example-com-tls
 
 httpRoute:
-  # -- Render Gateway API HTTPRoutes `<fullname>-ui`, `<fullname>-webhooks`, `<fullname>-push` and, when enabled, `<fullname>-mcp-server`. Paths always start at `/`.
+  # -- Render Gateway API HTTPRoutes `<fullname>-ui`, `<fullname>-webhooks`, `<fullname>-push` and, when enabled, `<fullname>-mcp-server` and `<fullname>-test-triggers`. Paths always start at `/`.
   enabled: false
   # -- HTTPRoute annotations.
   annotations: {}
@@ -210,6 +210,19 @@ httpRoute:
     # -- Gateway API `requestRedirect` for the MCP server route, instead of a backend.
     redirect: {}
     # -- Rule timeouts of the MCP server route (`rules[].timeouts`).
+    timeouts: {}
+    backendTrafficPolicy:
+      # -- Render an Envoy Gateway BackendTrafficPolicy for this route.
+      enabled: false
+      # -- Policy spec. The chart sets `targetRefs`.
+      spec: {}
+
+  testTriggers:
+    # -- Render a route to main for manual test runs: `/webhook-test/`, `/form-test/` and `/mcp-test/`. Use it to keep them reachable when the `ui` route redirects or is off.
+    enabled: false
+    # -- Gateway API `requestRedirect` for the test trigger route, instead of a backend.
+    redirect: {}
+    # -- Rule timeouts of the test trigger route (`rules[].timeouts`).
     timeouts: {}
     backendTrafficPolicy:
       # -- Render an Envoy Gateway BackendTrafficPolicy for this route.

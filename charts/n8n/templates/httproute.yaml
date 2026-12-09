@@ -6,11 +6,21 @@
 {{- $fullName := include "n8n.fullname" . }}
 {{- $paths := include "n8n.routePaths" (dict "context" . "base" "/" "pathType" "PathPrefix" "splitTriggers" true) | fromYamlArray }}
 {{- $push := list (dict "path" "/rest/push" "service" "main") }}
-{{- $routes := dict "ui" (list) "webhooks" (list) "push" $push "mcpServer" (include "n8n.mcpServerRoutePaths" . | fromYamlArray) }}
+{{- $testTriggers := include "n8n.testTriggerRoutePaths" . | fromYamlArray }}
+{{- $routes := dict "ui" (list) "webhooks" (list) "push" $push "mcpServer" (include "n8n.mcpServerRoutePaths" . | fromYamlArray) "testTriggers" $testTriggers }}
 {{- $names := include "n8n.httpRouteNames" . | fromYamlArray }}
+{{- $moved := list }}
+{{- if has "mcpServer" $names }}
+{{- $moved = concat $moved $.Values.webhook.mcp.ingress.paths }}
+{{- end }}
+{{- if has "testTriggers" $names }}
+{{- range $testTriggers }}
+{{- $moved = append $moved .path }}
+{{- end }}
+{{- end }}
 {{- range $paths }}
-{{- /* Gateway API gives an identical match to the older route, so a path moves to mcpServer instead of being listed twice. */}}
-{{- if not (and (has "mcpServer" $names) (eq .route "ui") (has .path $.Values.webhook.mcp.ingress.paths)) }}
+{{- /* Gateway API gives an identical match to the older route, so a path moves to its own route instead of being listed twice. */}}
+{{- if not (and (eq .route "ui") (has .path $moved)) }}
 {{- $_ := set $routes .route (append (get $routes .route) .) }}
 {{- end }}
 {{- end }}
