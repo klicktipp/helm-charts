@@ -205,7 +205,7 @@ httpRoute:
       spec: {}
 
   mcpServer:
-    # -- Render a route to main for the instance MCP server (`webhook.mcp.ingress.paths`) and the OAuth endpoints its clients call without a browser: `register`, `token` and `revoke` under `/mcp-oauth/` and `/oauth/`, the `/.well-known/oauth-*` metadata and `/rest/.well-known/jwks.json`. Use it when the `ui` route redirects or is off; the browser steps (`authorize`, consent, sign-in) stay on the `ui` route.
+    # -- Render a route to main for the instance MCP server (`webhook.mcp.ingress.paths`) and the OAuth endpoints its clients call without a browser: `register`, `token` and `revoke` under `/mcp-oauth/` and `/oauth/`, the `/.well-known/oauth-*` metadata and `/rest/.well-known/jwks.json`. Use it when the `ui` route redirects or is off; the browser steps (`authorize`, consent, sign-in) and the bare `/mcp-server` path stay on the `ui` route.
     enabled: false
     # -- Gateway API `requestRedirect` for the MCP server route, instead of a backend.
     redirect: {}
@@ -218,7 +218,7 @@ httpRoute:
       spec: {}
 
   testTriggers:
-    # -- Render a route to main for manual test runs: `/webhook-test/`, `/form-test/` and `/mcp-test/`. Use it to keep them reachable when the `ui` route redirects or is off.
+    # -- Render a route to main for manual test runs: `/webhook-test/`, `/form-test/` and `/mcp-test/`. Use it to keep them reachable when the `ui` route redirects or is off. Their bare paths (`/webhook-test`, `/webhook-test/` …) stay on the `ui` route, because main answers them with the editor page.
     enabled: false
     # -- Gateway API `requestRedirect` for the test trigger route, instead of a backend.
     redirect: {}

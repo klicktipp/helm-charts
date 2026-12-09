@@ -24,6 +24,11 @@
 {{- $_ := set $routes .route (append (get $routes .route) .) }}
 {{- end }}
 {{- end }}
+{{- /* A moved prefix also matches its bare path, which main answers with the editor page. Exact matches keep the bare paths on the ui route. */}}
+{{- range $moved }}
+{{- $bare := trimSuffix "/" . }}
+{{- $_ := set $routes "ui" (concat (get $routes "ui") (list (dict "path" $bare "type" "Exact" "raw" true) (dict "path" (printf "%s/" $bare) "type" "Exact" "raw" true))) }}
+{{- end }}
 {{- range $name := $names }}
 {{- $cfg := get $.Values.httpRoute $name | default dict }}
 ---
@@ -55,7 +60,7 @@ spec:
         {{- range get $routes $name }}
         - path:
             type: {{ .type | default "PathPrefix" }}
-            value: {{ ternary "/" (trimSuffix "/" .path) (eq .path "/") | quote }}
+            value: {{ ternary .path (ternary "/" (trimSuffix "/" .path) (eq .path "/")) (default false .raw) | quote }}
         {{- end }}
       {{- with $cfg.timeouts }}
       timeouts:

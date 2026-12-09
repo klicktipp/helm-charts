@@ -96,12 +96,12 @@ Helm Chart for deploying n8n on Kubernetes, a fair-code workflow automation plat
 | httpRoute.push.timeouts | object | `{"request":"0s"}` | Rule timeouts of the `/rest/push` websocket route. `0s` keeps a request timeout from closing the websocket. |
 | httpRoute.push.backendTrafficPolicy.enabled | bool | `false` | Render an Envoy Gateway BackendTrafficPolicy for this route. |
 | httpRoute.push.backendTrafficPolicy.spec | object | `{}` | Policy spec. The chart sets `targetRefs`. Do not set `requestBuffer`: it turns off websocket upgrades. |
-| httpRoute.mcpServer.enabled | bool | `false` | Render a route to main for the instance MCP server (`webhook.mcp.ingress.paths`) and the OAuth endpoints its clients call without a browser: `register`, `token` and `revoke` under `/mcp-oauth/` and `/oauth/`, the `/.well-known/oauth-*` metadata and `/rest/.well-known/jwks.json`. Use it when the `ui` route redirects or is off; the browser steps (`authorize`, consent, sign-in) stay on the `ui` route. |
+| httpRoute.mcpServer.enabled | bool | `false` | Render a route to main for the instance MCP server (`webhook.mcp.ingress.paths`) and the OAuth endpoints its clients call without a browser: `register`, `token` and `revoke` under `/mcp-oauth/` and `/oauth/`, the `/.well-known/oauth-*` metadata and `/rest/.well-known/jwks.json`. Use it when the `ui` route redirects or is off; the browser steps (`authorize`, consent, sign-in) and the bare `/mcp-server` path stay on the `ui` route. |
 | httpRoute.mcpServer.redirect | object | `{}` | Gateway API `requestRedirect` for the MCP server route, instead of a backend. |
 | httpRoute.mcpServer.timeouts | object | `{}` | Rule timeouts of the MCP server route (`rules[].timeouts`). |
 | httpRoute.mcpServer.backendTrafficPolicy.enabled | bool | `false` | Render an Envoy Gateway BackendTrafficPolicy for this route. |
 | httpRoute.mcpServer.backendTrafficPolicy.spec | object | `{}` | Policy spec. The chart sets `targetRefs`. |
-| httpRoute.testTriggers.enabled | bool | `false` | Render a route to main for manual test runs: `/webhook-test/`, `/form-test/` and `/mcp-test/`. Use it to keep them reachable when the `ui` route redirects or is off. |
+| httpRoute.testTriggers.enabled | bool | `false` | Render a route to main for manual test runs: `/webhook-test/`, `/form-test/` and `/mcp-test/`. Use it to keep them reachable when the `ui` route redirects or is off. Their bare paths (`/webhook-test`, `/webhook-test/` …) stay on the `ui` route, because main answers them with the editor page. |
 | httpRoute.testTriggers.redirect | object | `{}` | Gateway API `requestRedirect` for the test trigger route, instead of a backend. |
 | httpRoute.testTriggers.timeouts | object | `{}` | Rule timeouts of the test trigger route (`rules[].timeouts`). |
 | httpRoute.testTriggers.backendTrafficPolicy.enabled | bool | `false` | Render an Envoy Gateway BackendTrafficPolicy for this route. |

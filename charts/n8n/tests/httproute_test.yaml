@@ -336,6 +336,8 @@ tests:
             - path: { type: PathPrefix, value: / }
             - path: { type: PathPrefix, value: /webhook-test }
             - path: { type: PathPrefix, value: /mcp-test }
+            - path: { type: Exact, value: /mcp-server }
+            - path: { type: Exact, value: /mcp-server/ }
         documentIndex: 0
       - equal:
           path: metadata.name
@@ -383,7 +385,7 @@ tests:
       - hasDocuments:
           count: 3
 
-  - it: moves manual test runs to their own route to main
+  - it: moves manual test runs to their own route to main and keeps the bare paths on ui
     set:
       httpRoute.enabled: true
       httpRoute.hostnames:
@@ -400,6 +402,12 @@ tests:
           value:
             - path: { type: PathPrefix, value: / }
             - path: { type: PathPrefix, value: /mcp-server }
+            - path: { type: Exact, value: /webhook-test }
+            - path: { type: Exact, value: /webhook-test/ }
+            - path: { type: Exact, value: /form-test }
+            - path: { type: Exact, value: /form-test/ }
+            - path: { type: Exact, value: /mcp-test }
+            - path: { type: Exact, value: /mcp-test/ }
         documentIndex: 0
       - equal:
           path: metadata.name
