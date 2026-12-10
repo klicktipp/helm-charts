@@ -86,13 +86,13 @@ splitTriggers lists the trigger paths even without a webhook deployment, so the 
 
 
 {{/*
-HTTPRoutes to render, in order. A route renders unless its `enabled` is false; mcpServer is opt-in.
+HTTPRoutes to render, in order. A route renders unless its `enabled` is false; mcpServer and testTriggers are opt-in.
 */}}
 {{- define "n8n.httpRouteNames" -}}
 {{- $names := list -}}
-{{- range $name := list "ui" "webhooks" "push" "mcpServer" -}}
+{{- range $name := list "ui" "webhooks" "push" "mcpServer" "testTriggers" -}}
 {{- $cfg := get $.Values.httpRoute $name | default dict -}}
-{{- $enabled := ne $name "mcpServer" -}}
+{{- $enabled := not (has $name (list "mcpServer" "testTriggers")) -}}
 {{- if kindIs "bool" $cfg.enabled -}}
 {{- $enabled = $cfg.enabled -}}
 {{- end -}}
@@ -121,6 +121,17 @@ The browser steps (/mcp-oauth/authorize, consent, sign-in) stay on the ui route.
 {{- $paths = append $paths (dict "path" "/rest/.well-known/jwks.json" "type" "Exact" "service" "main") -}}
 {{- $paths = append $paths (dict "path" "/.well-known/oauth-authorization-server" "service" "main") -}}
 {{- $paths = append $paths (dict "path" "/.well-known/oauth-protected-resource" "service" "main") -}}
+{{- toYaml $paths -}}
+{{- end }}
+
+{{/*
+Manual test runs, which main serves: webhooks, forms and MCP triggers.
+*/}}
+{{- define "n8n.testTriggerRoutePaths" -}}
+{{- $paths := list -}}
+{{- range $endpoint := list "webhook-test" "form-test" "mcp-test" -}}
+{{- $paths = append $paths (dict "path" (printf "/%s/" $endpoint) "service" "main") -}}
+{{- end -}}
 {{- toYaml $paths -}}
 {{- end }}
 

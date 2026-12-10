@@ -6,13 +6,28 @@
 {{- $fullName := include "n8n.fullname" . }}
 {{- $paths := include "n8n.routePaths" (dict "context" . "base" "/" "pathType" "PathPrefix" "splitTriggers" true) | fromYamlArray }}
 {{- $push := list (dict "path" "/rest/push" "service" "main") }}
-{{- $routes := dict "ui" (list) "webhooks" (list) "push" $push "mcpServer" (include "n8n.mcpServerRoutePaths" . | fromYamlArray) }}
+{{- $testTriggers := include "n8n.testTriggerRoutePaths" . | fromYamlArray }}
+{{- $routes := dict "ui" (list) "webhooks" (list) "push" $push "mcpServer" (include "n8n.mcpServerRoutePaths" . | fromYamlArray) "testTriggers" $testTriggers }}
 {{- $names := include "n8n.httpRouteNames" . | fromYamlArray }}
+{{- $moved := list }}
+{{- if has "mcpServer" $names }}
+{{- $moved = concat $moved $.Values.webhook.mcp.ingress.paths }}
+{{- end }}
+{{- if has "testTriggers" $names }}
+{{- range $testTriggers }}
+{{- $moved = append $moved .path }}
+{{- end }}
+{{- end }}
 {{- range $paths }}
-{{- /* Gateway API gives an identical match to the older route, so a path moves to mcpServer instead of being listed twice. */}}
-{{- if not (and (has "mcpServer" $names) (eq .route "ui") (has .path $.Values.webhook.mcp.ingress.paths)) }}
+{{- /* Gateway API gives an identical match to the older route, so a path moves to its own route instead of being listed twice. */}}
+{{- if not (and (eq .route "ui") (has .path $moved)) }}
 {{- $_ := set $routes .route (append (get $routes .route) .) }}
 {{- end }}
+{{- end }}
+{{- /* A moved prefix also matches its bare path, which main answers with the editor page. Exact matches keep the bare paths on the ui route. */}}
+{{- range $moved }}
+{{- $bare := trimSuffix "/" . }}
+{{- $_ := set $routes "ui" (concat (get $routes "ui") (list (dict "path" $bare "type" "Exact" "raw" true) (dict "path" (printf "%s/" $bare) "type" "Exact" "raw" true))) }}
 {{- end }}
 {{- range $name := $names }}
 {{- $cfg := get $.Values.httpRoute $name | default dict }}
@@ -45,7 +60,7 @@ spec:
         {{- range get $routes $name }}
         - path:
             type: {{ .type | default "PathPrefix" }}
-            value: {{ ternary "/" (trimSuffix "/" .path) (eq .path "/") | quote }}
+            value: {{ ternary .path (ternary "/" (trimSuffix "/" .path) (eq .path "/")) (default false .raw) | quote }}
         {{- end }}
       {{- with $cfg.timeouts }}
       timeouts:

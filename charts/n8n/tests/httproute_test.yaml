@@ -336,6 +336,8 @@ tests:
             - path: { type: PathPrefix, value: / }
             - path: { type: PathPrefix, value: /webhook-test }
             - path: { type: PathPrefix, value: /mcp-test }
+            - path: { type: Exact, value: /mcp-server }
+            - path: { type: Exact, value: /mcp-server/ }
         documentIndex: 0
       - equal:
           path: metadata.name
@@ -372,4 +374,53 @@ tests:
               name: audit-n8n
               port: 8080
               weight: 1
+        documentIndex: 3
+
+  - it: renders no test trigger route by default
+    set:
+      httpRoute.enabled: true
+      httpRoute.hostnames:
+        - n8n.example.com
+    asserts:
+      - hasDocuments:
+          count: 3
+
+  - it: moves manual test runs to their own route to main and keeps the bare paths on ui
+    set:
+      httpRoute.enabled: true
+      httpRoute.hostnames:
+        - n8n.example.com
+      httpRoute.testTriggers.enabled: true
+      webhook.enabled: true
+      webhook.mcp.enabled: true
+      main.config.queue.bull.redis.host: redis.example
+    asserts:
+      - hasDocuments:
+          count: 4
+      - equal:
+          path: spec.rules[0].matches
+          value:
+            - path: { type: PathPrefix, value: / }
+            - path: { type: PathPrefix, value: /mcp-server }
+            - path: { type: Exact, value: /webhook-test }
+            - path: { type: Exact, value: /webhook-test/ }
+            - path: { type: Exact, value: /form-test }
+            - path: { type: Exact, value: /form-test/ }
+            - path: { type: Exact, value: /mcp-test }
+            - path: { type: Exact, value: /mcp-test/ }
+        documentIndex: 0
+      - equal:
+          path: metadata.name
+          value: audit-n8n-test-triggers
+        documentIndex: 3
+      - equal:
+          path: spec.rules[0].matches
+          value:
+            - path: { type: PathPrefix, value: /webhook-test }
+            - path: { type: PathPrefix, value: /form-test }
+            - path: { type: PathPrefix, value: /mcp-test }
+        documentIndex: 3
+      - equal:
+          path: spec.rules[0].backendRefs[0].name
+          value: audit-n8n
         documentIndex: 3
