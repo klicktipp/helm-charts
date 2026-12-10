@@ -22,7 +22,7 @@ Helm Chart for deploying n8n on Kubernetes, a fair-code workflow automation plat
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://valkey.io/valkey-helm/ | valkey | 0.12.1 |
+| https://valkey.io/valkey-helm/ | valkey | 1.1.1 |
 
 ## Values
 
