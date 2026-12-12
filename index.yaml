@@ -5117,6 +5117,29 @@ entries:
     version: 0.2.0
   rspamd:
   - apiVersion: v2
+    appVersion: 4.3.3
+    created: "2026-12-12T03:51:54.037602732Z"
+    description: A Helm chart for deploying Rspamd on Kubernetes
+    digest: 6de04cd8e13ea0d7d09e057b1edb8e1d1a884bcd23d59bdeae3937c7e5b50fa7
+    home: https://github.com/klicktipp/helm-charts
+    icon: https://avatars.githubusercontent.com/u/21975367?s=200&v=4
+    keywords:
+    - rspamd
+    - spam-filter
+    - mta
+    - email
+    maintainers:
+    - name: vquie
+      url: https://github.com/vquie
+    name: rspamd
+    sources:
+    - https://github.com/rspamd/rspamd
+    - https://rspamd.com
+    type: application
+    urls:
+    - https://github.com/klicktipp/helm-charts/releases/download/rspamd-1.8.2/rspamd-1.8.2.tgz
+    version: 1.8.2
+  - apiVersion: v2
     appVersion: 4.3.2
     created: "2026-12-11T11:50:22.364948948Z"
     description: A Helm chart for deploying Rspamd on Kubernetes
@@ -5722,4 +5745,4 @@ entries:
     urls:
     - https://github.com/klicktipp/helm-charts/releases/download/zalando-postgres-cluster-1.0.1/zalando-postgres-cluster-1.0.1.tgz
     version: 1.0.1
-generated: "2026-12-11T22:05:43.992801619Z"
+generated: "2026-12-12T03:51:54.037913925Z"
